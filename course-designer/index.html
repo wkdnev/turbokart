@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Turbo Kart GP — Course Designer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">TK</span><div><strong>COURSE DESIGNER</strong><small>Standalone creator</small></div></div>
+    <nav aria-label="Course actions">
+      <button id="newBtn">New</button><button id="openBtn">Open</button><button id="saveBtn">Save draft</button>
+      <span class="divider"></span><button id="undoBtn" title="Undo (Ctrl/Cmd+Z)">Undo</button><button id="redoBtn" title="Redo (Ctrl/Cmd+Shift+Z)">Redo</button>
+      <span class="divider"></span><button id="validateBtn">Validate</button><button id="testBtn">Test drive</button><button id="exportBtn">Export</button>
+      <button id="submitBtn" class="primary">Submit to Game</button>
+    </nav>
+    <input id="openFile" type="file" accept=".tkcourse,.json,application/json" hidden>
+  </header>
+
+  <main class="workspace">
+    <aside class="palette panel">
+      <section>
+        <h2>Build</h2>
+        <div class="tool-grid" id="tools">
+          <button data-tool="select" class="active">Select</button>
+          <button data-tool="node">Add node</button>
+          <button data-tool="scenery">Place scenery</button>
+          <button data-tool="pan">Pan</button>
+        </div>
+      </section>
+      <section>
+        <h2>Track pieces</h2>
+        <p class="hint">Select a route node, then insert a shaped piece into its next segment.</p>
+        <div class="piece-list">
+          <button data-piece="straight">Straight</button>
+          <button data-piece="gentleLeft">Gentle left</button>
+          <button data-piece="gentleRight">Gentle right</button>
+          <button data-piece="hairpinLeft">Hairpin left</button>
+          <button data-piece="hairpinRight">Hairpin right</button>
+          <button data-piece="chicaneLeft">S-bend left</button>
+          <button data-piece="chicaneRight">S-bend right</button>
+        </div>
+      </section>
+      <section>
+        <h2>Road shapes</h2>
+        <div class="piece-list">
+          <button id="addPlazaBtn">Road plaza</button>
+          <button id="addIslandBtn">Green island</button>
+          <button id="addPolygonIslandBtn">Polygon island</button>
+          <button id="addMergedIslandBtn">Merged island</button>
+          <button id="addWaterBtn">Water hazard</button>
+        </div>
+      </section>
+      <section class="assets-section">
+        <div class="section-heading"><h2>2D assets</h2><button id="importAssetBtn" class="compact">Import</button></div>
+        <input id="assetFile" type="file" accept="image/png,image/webp" hidden>
+        <input id="assetSearch" type="search" placeholder="Search assets" aria-label="Search assets">
+        <div id="assetList" class="asset-list"></div>
+      </section>
+    </aside>
+
+    <section class="stage" aria-label="Course canvas">
+      <div class="stagebar">
+        <span id="toolStatus">Select and drag route nodes or scenery.</span>
+        <div><label><input type="checkbox" id="surfaceToggle"> Physics</label><label><input type="checkbox" id="gridToggle" checked> Grid</label><button id="fitBtn">Fit</button></div>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="editorCanvas" width="900" height="700" tabindex="0" aria-label="Top-down course editor"></canvas>
+        <div class="zoom-controls"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomLabel">100%</span><button id="zoomIn" aria-label="Zoom in">+</button></div>
+      </div>
+      <div class="statusbar">
+        <span id="cursorReadout">X 0 · Y 0</span><span id="courseStats"></span><span id="saveStatus">Not saved</span>
+      </div>
+    </section>
+
+    <aside class="inspector panel">
+      <section>
+        <h2>Course</h2>
+        <label>Title<input id="titleInput" maxlength="40"></label>
+        <label>Subtitle<input id="subtitleInput" maxlength="40"></label>
+        <div class="form-row"><label>World<select id="sizeInput"><option value="1024">1024</option><option value="1536">1536</option></select></label><label>Road width<input id="widthInput" type="number" min="72" max="180" step="2"></label></div>
+        <label>Theme<select id="themeInput"></select></label>
+      </section>
+      <section>
+        <div class="section-heading"><h2>Selection</h2><button id="deleteBtn" class="compact danger">Delete</button></div>
+        <div id="selectionEmpty" class="empty">Select a node, area or scenery object.</div>
+        <div id="selectionFields" hidden>
+          <div id="selectionType" class="selection-chip"></div>
+          <div class="form-row"><label>X<input id="selX" type="number" step="1"></label><label>Y<input id="selY" type="number" step="1"></label></div>
+          <label id="scaleLabel">Scale<input id="selScale" type="number" min="0.25" max="3" step="0.05"></label>
+          <label id="radiusXLabel">Radius X<input id="selRx" type="number" min="3" step="1"></label>
+          <label id="radiusYLabel">Radius Y<input id="selRy" type="number" min="3" step="1"></label>
+        </div>
+      </section>
+      <section>
+        <h2>Gameplay</h2>
+        <label>Item rows <input id="itemsInput" placeholder="0.20, 0.52, 0.80"></label>
+        <label>Boost pads <input id="boostsInput" placeholder="0.35, 0.70"></label>
+        <label>Ice patches <input id="iceInput" placeholder="0.40"></label>
+        <p class="hint">Positions are fractions around the canonical racing line.</p>
+      </section>
+      <section class="issues-section">
+        <div class="section-heading"><h2>Validation</h2><span id="validationBadge" class="badge">Not run</span></div>
+        <div id="issues" class="issues"><p class="empty">Run validation to certify the course.</p></div>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="submitDialog">
+    <form method="dialog">
+      <h2>Course submitted locally</h2>
+      <p id="submitSummary"></p>
+      <div class="dialog-actions"><button value="close">Keep editing</button><button id="openGameBtn" value="close" class="primary">Open main game</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="../course-format/course-core.js"></script>
+  <script src="../course-format/course-store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

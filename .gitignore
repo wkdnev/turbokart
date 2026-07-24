@@ -1,0 +1,7 @@
+.DS_Store
+**/.DS_Store
+
+# Local editor/browser artefacts
+*.log
+.cache/
+node_modules/

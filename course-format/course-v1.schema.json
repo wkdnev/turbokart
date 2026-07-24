@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://turbo-kart-gp.local/schemas/course-v1.schema.json",
+  "title": "Turbo Kart GP Course Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["packageType", "formatVersion", "courseId", "revision", "course"],
+  "properties": {
+    "packageType": { "const": "turbo-kart-course" },
+    "formatVersion": { "type": "string", "pattern": "^1\\." },
+    "compilerVersion": { "type": "string" },
+    "courseId": { "type": "string", "minLength": 4, "maxLength": 100 },
+    "revision": { "type": "integer", "minimum": 1 },
+    "title": { "type": "string", "maxLength": 40 },
+    "seed": { "type": "integer" },
+    "sourceHash": { "type": "string" },
+    "createdAt": { "type": "string" },
+    "assets": { "type": "array", "maxItems": 64 },
+    "course": {
+      "type": "object",
+      "required": ["id", "title", "world", "theme", "route", "areas", "gameplay", "placements"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "subtitle": { "type": "string", "maxLength": 40 },
+        "revision": { "type": "integer", "minimum": 1 },
+        "seed": { "type": "integer" },
+        "world": {
+          "type": "object",
+          "required": ["width", "height", "baseSurface"],
+          "properties": {
+            "width": { "enum": [1024, 1536] },
+            "height": { "enum": [1024, 1536] },
+            "baseSurface": { "enum": ["offroad", "void"] }
+          }
+        },
+        "theme": { "type": "object", "required": ["preset"], "properties": { "preset": { "enum": ["pasture", "plains", "coast", "snow", "desert", "space"] } } },
+        "route": {
+          "type": "object",
+          "required": ["type", "defaultWidth", "nodes"],
+          "properties": {
+            "type": { "const": "closed-spline" },
+            "defaultWidth": { "type": "number", "minimum": 72, "maximum": 180 },
+            "nodes": { "type": "array", "minItems": 6, "maxItems": 256 }
+          }
+        },
+        "areas": { "type": "array", "maxItems": 256 },
+        "gameplay": { "type": "object" },
+        "placements": { "type": "array", "maxItems": 1000 },
+        "assets": { "type": "array", "maxItems": 64 }
+      }
+    }
+  }
+}
